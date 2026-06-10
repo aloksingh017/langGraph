@@ -1,4 +1,5 @@
 import queue
+import re
 import uuid
 
 import streamlit as st
@@ -28,6 +29,12 @@ def load_conversation(thread_id):
     return state.values.get("messages", [])
 
 
+def sanitize_assistant_text(text):
+    text = re.sub(r"<\|im_start\|>.*", "", text, flags=re.DOTALL)
+    text = re.sub(r"<tool_response>.*?</tool_response>", "", text, flags=re.DOTALL)
+    return text.strip() or "I couldn't generate a response."
+
+
 # ======================= Session Initialization ===================
 if "message_history" not in st.session_state:
     st.session_state["message_history"] = []
@@ -54,8 +61,10 @@ for thread_id in st.session_state["chat_threads"][::-1]:
 
         temp_messages = []
         for msg in messages:
-            role = "user" if isinstance(msg, HumanMessage) else "assistant"
-            temp_messages.append({"role": role, "content": msg.content})
+            if isinstance(msg, HumanMessage):
+                temp_messages.append({"role": "user", "content": msg.content})
+            elif isinstance(msg, AIMessage) and isinstance(msg.content, str) and msg.content.strip():
+                temp_messages.append({"role": "assistant", "content": sanitize_assistant_text(msg.content)})
         st.session_state["message_history"] = temp_messages
 
 # ============================ Main UI ============================
@@ -63,7 +72,7 @@ for thread_id in st.session_state["chat_threads"][::-1]:
 # Render history
 for message in st.session_state["message_history"]:
     with st.chat_message(message["role"]):
-        st.text(message["content"])
+        st.markdown(message["content"])
 
 user_input = st.chat_input("Type here")
 
@@ -71,7 +80,7 @@ if user_input:
     # Show user's message
     st.session_state["message_history"].append({"role": "user", "content": user_input})
     with st.chat_message("user"):
-        st.text(user_input)
+        st.markdown(user_input)
 
     CONFIG = {
         "configurable": {"thread_id": st.session_state["thread_id"]},
@@ -126,9 +135,11 @@ if user_input:
 
                 # Stream ONLY assistant tokens
                 if isinstance(message_chunk, AIMessage):
-                    yield message_chunk.content
+                    content = message_chunk.content
+                    if isinstance(content, str) and content.strip():
+                        yield content
 
-        ai_message = st.write_stream(ai_only_stream())
+        ai_message = sanitize_assistant_text(st.write_stream(ai_only_stream()))
 
         # Finalize only if a tool was actually used
         if status_holder["box"] is not None:
