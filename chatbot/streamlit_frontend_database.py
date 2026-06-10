@@ -24,7 +24,6 @@ def load_conversation(thread_id):
     # Check if messages key exists in state values, return empty list if not
     return state.values.get('messages', [])
 
-
 # **************************************** Session Setup ******************************
 if 'message_history' not in st.session_state:
     st.session_state['message_history'] = []
@@ -80,7 +79,14 @@ if user_input:
     with st.chat_message('user'):
         st.text(user_input)
 
-    CONFIG = {'configurable': {'thread_id': st.session_state['thread_id']}}
+    # CONFIG = {'configurable': {'thread_id': st.session_state['thread_id']}}
+    CONFIG = {
+                "configurable": {'thread_id': st.session_state['thread_id']},
+                "metadata":{
+                        "thread_id": st.session_state["thread_id"]
+                },
+                "run_name": "chat_turn",
+    } 
 
      # first add the message to message_history
     with st.chat_message("assistant"):
@@ -97,3 +103,5 @@ if user_input:
         ai_message = st.write_stream(ai_only_stream())
 
     st.session_state['message_history'].append({'role': 'assistant', 'content': ai_message})
+
+
