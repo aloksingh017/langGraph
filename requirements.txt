@@ -1,0 +1,19 @@
+# Core orchestration
+langgraph
+langgraph-checkpoint-sqlite   # SqliteSaver / AsyncSqliteSaver
+langchain-core
+langchain-openai              # ChatOpenAI against an OpenAI-compatible endpoint (Ollama)
+langchain-community           # DuckDuckGoSearchRun
+duckduckgo-search             # backend for DuckDuckGoSearchRun
+langchain-mcp-adapters        # MultiServerMCPClient
+
+# Data / utilities
+pydantic
+requests
+python-dotenv
+aiosqlite
+
+# UI and notebooks
+streamlit
+jupyter
+ipython

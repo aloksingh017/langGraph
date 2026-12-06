@@ -1,2 +1,18 @@
+# Secrets
+.env
 /.env
+
+# Virtual environments
+.venv/
 /.venv
+
+# Python / Jupyter artifacts
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local SQLite checkpoint databases
+*.db
+*.db-wal
+*.db-shm
+*.bin
